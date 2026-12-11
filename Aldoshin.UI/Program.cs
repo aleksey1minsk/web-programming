@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Aldoshin.UI.Data;
+using Aldoshin.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,8 @@ builder.Services.AddAuthorization(opt =>
     p.RequireClaim(ClaimTypes.Role, "admin"));
 });
 builder.Services.AddSingleton<IEmailSender, NoOpEmailSender>();
+builder.Services.AddScoped<ICategoryService, MemoryCategoryService>();
+builder.Services.AddScoped<IProductService, MemoryProductService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
