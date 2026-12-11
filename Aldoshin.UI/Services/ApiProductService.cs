@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Aldoshin.Domain.Entities;
 using Aldoshin.Domain.Models;
 
@@ -30,23 +31,84 @@ GetProductListAsync(string? categoryNormalizedName, int pageNo = 1)
         return response;
     }
 
-    public Task<ResponseData<Dish>> GetProductByIdAsync(int id)
+    public async Task<ResponseData<Dish>> GetProductByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        var responseData = new ResponseData<Dish>();
+        var response = await httpClient.GetAsync($"{httpClient.BaseAddress}{id}");
+        if (response.IsSuccessStatusCode)
+        {
+            responseData.Data = await response.Content.ReadFromJsonAsync<Dish>();
+            return responseData;
+        }
+        responseData.Success = false;
+        responseData.ErrorMessage = $"Не удалось получить объект: {response.StatusCode}";
+        return responseData;
     }
 
-    public Task UpdateProductAsync(int id, Dish product, IFormFile? formFile)
+    public async Task UpdateProductAsync(int id, Dish product, IFormFile? formFile)
     {
-        throw new NotImplementedException();
+        product.Category = null;
+        await httpClient.PutAsJsonAsync($"{httpClient.BaseAddress}{id}", product);
+        if (formFile != null)
+        {
+            var request = new HttpRequestMessage
+            {
+                Method = HttpMethod.Post,
+                RequestUri = new Uri($"{httpClient.BaseAddress.AbsoluteUri}/{id}")
+            };
+            var content = new MultipartFormDataContent();
+            var streamContent = new StreamContent(formFile.OpenReadStream());
+            content.Add(streamContent, "image", formFile.FileName);
+            request.Content = content;
+            await httpClient.SendAsync(request);
+        }
     }
 
-    public Task DeleteProductAsync(int id)
+    public async Task DeleteProductAsync(int id)
     {
-        throw new NotImplementedException();
+        await httpClient.DeleteAsync($"{httpClient.BaseAddress}{id}");
     }
 
-    public Task<ResponseData<Dish>> CreateProductAsync(Dish product, IFormFile? formFile)
+    public async Task<ResponseData<Dish>> CreateProductAsync(Dish product, IFormFile?
+formFile)
     {
-        throw new NotImplementedException();
+        var serializerOptions = new JsonSerializerOptions()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
+
+        var responseData = new ResponseData<Dish>();
+
+        var response = await httpClient.PostAsJsonAsync(httpClient.BaseAddress,
+product);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            responseData.Success = false;
+            responseData.ErrorMessage = $"Не удалось создать объект: {response.StatusCode}";
+            return responseData;
+        }
+        if (formFile != null)
+        {
+            var dish = await response.Content.ReadFromJsonAsync<Dish>();
+            var request = new HttpRequestMessage
+            {
+                Method = HttpMethod.Post,
+                RequestUri = new Uri($"{httpClient.BaseAddress.AbsoluteUri}/{dish.Id}")
+            };
+
+            var content = new MultipartFormDataContent();
+            var streamContent = new StreamContent(formFile.OpenReadStream());
+            content.Add(streamContent, "image", formFile.FileName);
+            request.Content = content;
+            response = await httpClient.SendAsync(request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                responseData.Success = false;
+                responseData.ErrorMessage = $"Не удалось сохранить изображение: {response.StatusCode}";
+            }
+        }
+        return responseData;
     }
 }

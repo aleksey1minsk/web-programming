@@ -80,7 +80,7 @@ String.IsNullOrEmpty(innerText))
         if (Admin)
             url =
 linkGenerator.GetPathByPage(httpContextAccessor.HttpContext, page:
-"./Index", values: routeData);
+"/Index", values: new { area = "Admin", pageno = pageNo });
         else
             url = linkGenerator.GetPathByAction("index",
 "product", routeData);

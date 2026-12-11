@@ -11,10 +11,12 @@ namespace Aldoshin.API.Controllers;
 public class DishesController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _env;
 
-    public DishesController(AppDbContext context)
+    public DishesController(AppDbContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _env = env;
     }
 
     [HttpGet]
@@ -104,6 +106,29 @@ public class DishesController : ControllerBase
         await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetDish", new { id = dish.Id }, dish);
+    }
+
+    [HttpPost("{id}")]
+    public async Task<IActionResult> SaveImage(int id, IFormFile image)
+    {
+        var dish = await _context.Dishes.FindAsync(id);
+        if (dish == null)
+        {
+            return NotFound();
+        }
+
+        var imagesPath = Path.Combine(_env.WebRootPath, "Images");
+        var randomName = Path.GetRandomFileName();
+        var extension = Path.GetExtension(image.FileName);
+        var fileName = Path.ChangeExtension(randomName, extension);
+        var filePath = Path.Combine(imagesPath, fileName);
+        using var stream = System.IO.File.OpenWrite(filePath);
+        await image.CopyToAsync(stream);
+        var host = "https://" + Request.Host;
+        var url = $"{host}/Images/{fileName}";
+        dish.Image = url;
+        await _context.SaveChangesAsync();
+        return Ok();
     }
 
     [HttpDelete("{id}")]
