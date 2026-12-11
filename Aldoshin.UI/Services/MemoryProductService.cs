@@ -7,9 +7,13 @@ public class MemoryProductService : IProductService
 {
     List<Dish> _dishes;
     List<Category> _categories;
+    private readonly IConfiguration _config;
 
-    public MemoryProductService(ICategoryService categoryService)
+    public MemoryProductService(
+                            IConfiguration config,
+                            ICategoryService categoryService)
     {
+        _config = config;
         _categories = categoryService.GetCategoryListAsync()
                                     .Result
                                     .Data;
@@ -48,9 +52,9 @@ _categories.Find(c=>c.NormalizedName.Equals("drinks")).Id},
         };
     }
 
-    public Task<ResponseData<ListModel<Dish>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1)
+    public Task<ResponseData<ProductListModel<Dish>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1)
     {
-        var result = new ResponseData<ListModel<Dish>>();
+        var result = new ResponseData<ProductListModel<Dish>>();
         int? categoryId = null;
 
         if (categoryNormalizedName != null)
@@ -64,7 +68,19 @@ c.NormalizedName.Equals(categoryNormalizedName))
 d.CategoryId.Equals(categoryId))?
             .ToList();
 
-        result.Data = new ListModel<Dish>() { Items = data };
+        int pageSize = _config.GetSection("ItemsPerPage").Get<int>();
+        int totalPages = (int)Math.Ceiling(data.Count /
+(double)pageSize);
+
+        var listData = new ProductListModel<Dish>()
+        {
+            Items = data.Skip((pageNo - 1) *
+pageSize).Take(pageSize).ToList(),
+            CurrentPage = pageNo,
+            TotalPages = totalPages
+        };
+
+        result.Data = listData;
 
         if (data.Count == 0)
         {

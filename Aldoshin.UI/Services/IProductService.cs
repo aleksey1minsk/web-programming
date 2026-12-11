@@ -5,7 +5,7 @@ namespace Aldoshin.UI.Services;
 
 public interface IProductService
 {
-    public Task<ResponseData<ListModel<Dish>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1);
+    public Task<ResponseData<ProductListModel<Dish>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1);
 
     public Task<ResponseData<Dish>> GetProductByIdAsync(int id);
 

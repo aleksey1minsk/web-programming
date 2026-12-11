@@ -30,7 +30,9 @@ builder.Services.AddAuthorization(opt =>
 builder.Services.AddSingleton<IEmailSender, NoOpEmailSender>();
 builder.Services.AddScoped<ICategoryService, MemoryCategoryService>();
 builder.Services.AddScoped<IProductService, MemoryProductService>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllersWithViews();
+
 
 var app = builder.Build();
 

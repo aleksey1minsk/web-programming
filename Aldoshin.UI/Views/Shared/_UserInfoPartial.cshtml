@@ -9,14 +9,16 @@
                 aria-expanded="false">
 
             @User.Identity?.Name
-            <img src="@Url.Action("GetAvatar","Image")"
+            <img img-action="GetAvatar"
+                 img-controller="Image"
                  width="20" alt="User"
                  class="rounded bg-light" />
         </button>
         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
             <li>
                 <span class="dropdown-item-text">
-                    <img src="@Url.Action("GetAvatar","Image")"
+                    <img img-action="GetAvatar"
+                         img-controller="Image"
                          width="50" alt="User" class="rounded" />
                     @User.Identity?.Name!
                 </span>

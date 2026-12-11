@@ -1,13 +1,18 @@
-@model IEnumerable<Dish>
+@using Aldoshin.Domain.Models
+@model ProductListModel<Dish>
 
 @{
     ViewData["Title"] = "Index";
     var request = ViewContext.HttpContext.Request;
-    var returnUrl = request.Path +
-request.QueryString.ToUriComponent();
-
-    var categories = ViewData["categories"] as
-IEnumerable<Category>;
+    var categories = ViewData["categories"] as IEnumerable<Category>;
+    string? category =
+                request.RouteValues["category"]?.ToString();
+    int prev = Model.CurrentPage == 1
+    ? 1
+    : Model.CurrentPage - 1;
+    int next = Model.CurrentPage == Model.TotalPages
+    ? Model.TotalPages
+    : Model.CurrentPage + 1;
 }
 
 <h2 class="m-3">Блюда дня</h2>
@@ -44,35 +49,20 @@ IEnumerable<Category>;
         </ul>
 
     </div>
-    @if (Model != null)
-    {
-        <div class="card-group">
-
-            @foreach (var item in Model)
-            {
-                <div class="col-4 p-4">
-                    <div class="card border-dark m-2">
-                        <img class="card-img-top"
-                             src="/@item.Image" alt="No image available" />
-                        <div class="card-body">
-                            <h5 class="card-title">@item.Name</h5>
-                            <p class="card-text">@item.Description</p>
-                            <h5><span class="badge bg-secondary">@item.Calories калорий</span></h5>
-                        </div><!-- card-body -->
-                        <div class="card-footer text-center">
-                            <a class="btn btn-outline-primary"
-                               asp-action="add" asp-controller="cart"
-                               asp-route-id="@item.Id"
-                               asp-route-returnurl="@returnUrl">
-                                Add to cart <i class="fa-solid fa-cart-shopping"></i>
-                            </a>
-                        </div><!-- card-footer -->
-                    </div><!-- card -->
-                </div>
-                <!-- col -->
-            }
-        </div>
-    }
-
-    <h2 class="text-warning">@ViewData["Error"]</h2>
 </div>
+@if (Model != null)
+{
+    <div class="card-group">
+
+        @foreach (var item in Model.Items)
+        {
+            <partial name="_ProductItemPartial" model="@item" />
+        }
+    </div>
+}
+
+<pager current-page="@Model.CurrentPage"
+       total-pages="@Model.TotalPages"
+       category="@category"></pager>
+
+<h2 class="text-warning">@ViewData["Error"]</h2>

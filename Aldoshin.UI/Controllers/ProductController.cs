@@ -6,7 +6,11 @@ namespace Aldoshin.UI.Controllers;
 public class ProductController(ICategoryService categoryService,
 IProductService productService) : Controller
 {
-    public async Task<IActionResult> Index(string? category)
+    [Route("Catalog")]
+    [Route("Catalog/{category}")]
+    public async Task<IActionResult> Index(
+                                                     string? category,
+                                                     int pageNo = 1)
     {
         var categoriesResponse = await
 categoryService.GetCategoryListAsync();
@@ -24,9 +28,9 @@ c.NormalizedName == category)?.Name;
 
         var productResponse =
                     await
-productService.GetProductListAsync(category);
+productService.GetProductListAsync(category, pageNo);
         if (!productResponse.Success)
             ViewData["Error"] = productResponse.ErrorMessage;
-        return View(productResponse.Data.Items);
+        return View(productResponse.Data);
     }
 }
