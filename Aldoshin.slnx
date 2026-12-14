@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Aldoshin.API/Aldoshin.API.csproj" />
   <Project Path="Aldoshin.Domain/Aldoshin.Domain.csproj" />
+  <Project Path="Aldoshin.Tests/Aldoshin.Tests.csproj" />
   <Project Path="Aldoshin.UI/Aldoshin.UI.csproj" />
 </Solution>

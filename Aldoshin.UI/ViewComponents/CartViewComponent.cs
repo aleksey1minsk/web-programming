@@ -1,12 +1,14 @@
+using Aldoshin.Domain.Models;
+using Aldoshin.UI.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Aldoshin.UI.ViewComponents
+namespace Aldoshin.UI.ViewComponents;
+
+public class CartViewComponent : ViewComponent
 {
-    public class CartViewComponent : ViewComponent
+    public IViewComponentResult Invoke()
     {
-        public IViewComponentResult Invoke()
-        {
-            return View();
-        }
+        var cart = HttpContext.Session.Get<Cart>("cart");
+        return View(cart);
     }
 }

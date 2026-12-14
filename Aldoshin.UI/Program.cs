@@ -3,7 +3,15 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Aldoshin.UI.Data;
+using Aldoshin.UI.Middleware;
 using Aldoshin.UI.Services;
+using Serilog;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/log.txt", rollingInterval:
+RollingInterval.Day)
+    .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +43,8 @@ builder.Services.AddHttpClient<ICategoryService, ApiCategoryService>(opt
    Uri("https://localhost:7002/api/categories/"));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllersWithViews();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
 
 
 
@@ -52,6 +62,8 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseSession();
+app.UseFileLogger();
 
 app.UseAuthentication();
 app.UseAuthorization();
